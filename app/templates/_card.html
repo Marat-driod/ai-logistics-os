@@ -1,0 +1,38 @@
+<div id="card">
+<p>Статус: <span class="badge {{ s.status }}">{{ s.status }}</span>
+{% if s.confidence is not none %} уверенность {{ s.confidence }}{% endif %}</p>
+{% if s.error %}<p class="err">Замечания: {{ s.error }}</p>{% endif %}
+{% if s.extracted %}
+<table>
+{% for k, v in s.extracted.items() %}
+<tr><th>{{ k }}</th><td>{{ v if v is not none else "—" }}</td></tr>
+{% endfor %}
+</table>
+{% endif %}
+<p>
+{% if s.status in ["new", "exception"] %}
+<button hx-post="/ui/shipments/{{ s.id }}/extract" hx-target="#card" hx-swap="outerHTML"
+ hx-disabled-elt="this">Извлечь данные ИИ (до 30 с)</button>
+{% endif %}
+{% if s.status in ["needs_review", "validated"] %}
+</p>
+<form hx-target="#card" hx-swap="outerHTML">
+<textarea name="comment" rows="2" placeholder="Комментарий{% if s.status == 'needs_review' %} (обязателен для подтверждения){% endif %}"></textarea>
+{% if blockers %}
+<p class="err">Подтвердить нельзя, не хватает: {{ blockers|join(", ") }}</p>
+{% else %}
+<button class="ok" hx-post="/ui/shipments/{{ s.id }}/approve" hx-confirm="Подтвердить заявку #{{ s.id }}?">Подтвердить</button>
+{% endif %}
+<button hx-post="/ui/shipments/{{ s.id }}/clarify" hx-confirm="Запросить уточнение по заявке #{{ s.id }}?">Запросить уточнение</button>
+<button class="no" hx-post="/ui/shipments/{{ s.id }}/reject" hx-confirm="Отклонить заявку #{{ s.id }}?">Отклонить</button>
+</form>
+<p>
+{% endif %}
+</p>
+<h4>История</h4>
+{% for l in logs %}
+<div class="muted">{{ l.created_at.strftime("%d.%m %H:%M:%S") }} — {{ l.action }} {{ l.details }}</div>
+{% else %}
+<div class="muted">Записей нет</div>
+{% endfor %}
+</div>

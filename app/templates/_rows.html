@@ -1,0 +1,11 @@
+{% for r in rows %}
+<tr>
+<td><a href="/ui/shipments/{{ r.id }}">#{{ r.id }}</a></td>
+<td>{{ r.source }}</td>
+<td><span class="badge {{ r.status }}">{{ r.status }}</span></td>
+<td>{{ r.confidence if r.confidence is not none else "—" }}</td>
+<td>{{ r.raw_text[:70] }}{% if r.raw_text|length > 70 %}…{% endif %}</td>
+</tr>
+{% else %}
+<tr><td colspan="5" class="muted">Заявок пока нет</td></tr>
+{% endfor %}

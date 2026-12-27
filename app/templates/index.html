@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="box">
+<h3>Новая заявка</h3>
+<form method="post" action="/ui/shipments">
+<select name="source">
+<option>email</option><option>telegram</option><option>form</option><option>pdf</option>
+</select>
+<textarea name="raw_text" rows="4" placeholder="Текст заявки" required></textarea>
+<button type="submit">Создать</button>
+</form>
+</div>
+<table>
+<thead><tr><th>ID</th><th>Источник</th><th>Статус</th><th>Уверенность</th><th>Текст</th></tr></thead>
+<tbody id="rows" hx-get="/ui/rows" hx-trigger="every 5s" hx-swap="innerHTML">
+{% include "_rows.html" %}
+</tbody>
+</table>
+{% endblock %}

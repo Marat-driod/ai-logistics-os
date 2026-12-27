@@ -5,6 +5,9 @@ from sqlalchemy.orm import Session
 from app.db import Base, engine, get_db
 from fastapi import HTTPException
 from app.models.shipment import Shipment
+from app.models.audit import AuditLog
+from app.ui import router as ui_router
+from fastapi.responses import RedirectResponse
 from app.services.extractor import extract
 from app.services.validator import validate
 
@@ -13,6 +16,11 @@ log = logging.getLogger("logistics")
 
 Base.metadata.create_all(engine)
 app = FastAPI(title="AI Logistics OS")
+app.include_router(ui_router)
+
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse("/ui")
 
 class ShipmentIn(BaseModel):
     source: str
