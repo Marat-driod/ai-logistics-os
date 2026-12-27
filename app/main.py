@@ -18,6 +18,9 @@ Base.metadata.create_all(engine)
 app = FastAPI(title="AI Logistics OS")
 app.include_router(ui_router)
 
+from app.services import telegram_intake
+telegram_intake.start()
+
 @app.get("/", include_in_schema=False)
 def root():
     return RedirectResponse("/ui")
