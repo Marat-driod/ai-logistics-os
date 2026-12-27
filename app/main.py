@@ -6,6 +6,7 @@ from app.db import Base, engine, get_db
 from fastapi import HTTPException
 from app.models.shipment import Shipment
 from app.services.extractor import extract
+from app.services.validator import validate
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("logistics")
@@ -44,9 +45,10 @@ def extract_shipment(shipment_id: int, db: Session = Depends(get_db)):
     try:
         res = extract(s.raw_text)
         s.extracted = res["data"]
-        s.confidence = res["confidence"]
-        s.status = "extracted"
-        s.error = None
+        issues = validate(res["data"])
+        s.confidence = round(max(0.0, 1 - len(issues) / 5), 2)
+        s.status = "needs_review" if issues else "validated"
+        s.error = "; ".join(issues) or None
     except Exception as e:
         s.status = "exception"
         s.error = str(e)
