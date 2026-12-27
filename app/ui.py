@@ -8,6 +8,7 @@ from app.models.shipment import Shipment
 from app.models.audit import AuditLog
 from app.services.extractor import extract
 from app.services.validator import validate
+from app.services.notifier import notify
 
 log = logging.getLogger("logistics.ui")
 router = APIRouter(prefix="/ui")
@@ -68,6 +69,7 @@ def run_extract(sid: int, request: Request, db: Session = Depends(get_db)):
         s.error = str(e)
         audit(db, sid, "extract_failed", str(e))
     db.commit()
+    notify(s)
     return card(request, db, s)
 
 CRITICAL = ("cargo", "origin", "destination", "weight_kg")
