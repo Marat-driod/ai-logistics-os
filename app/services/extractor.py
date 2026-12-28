@@ -175,6 +175,22 @@ def fix_dates(text: str, result: dict) -> dict:
     return fixed
 
 
+WEIGHT_IN_CARGO = re.compile(
+    r"[,;]?\s*\d+(?:[.,]\d+)?\s*(?:кг|килограмм\w*|тонн\w*|т)(?![а-яa-z])\.?",
+    re.I,
+)
+
+
+def clean_cargo(result: dict) -> dict:
+    """Убирает вес из названия груза: «паллеты, 2 т» -> «паллеты»."""
+    c = result.get("cargo")
+    if isinstance(c, str):
+        new = WEIGHT_IN_CARGO.sub("", c).strip(" ,;-")
+        if new:
+            result["cargo"] = new
+    return result
+
+
 def extract(text: str, retries: int = 3) -> dict:
     last_err = None
     for attempt in range(1, retries + 1):
@@ -192,7 +208,7 @@ def extract(text: str, retries: int = 3) -> dict:
             )
             r.raise_for_status()
             data = json.loads(r.json()["response"])
-            result = fix_years(text, fix_dates(text, normalize_dates({k: data.get(k) for k in FIELDS})))
+            result = clean_cargo(fix_years(text, fix_dates(text, normalize_dates({k: data.get(k) for k in FIELDS}))))
             filled = sum(1 for v in result.values() if v not in (None, ""))
             confidence = round(filled / len(FIELDS), 2)
             log.info("extract ok attempt=%s confidence=%s", attempt, confidence)
