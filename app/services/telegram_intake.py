@@ -90,3 +90,8 @@ def loop():
 def start():
     if TOKEN and ALLOWED_CHAT:
         threading.Thread(target=loop, daemon=True).start()
+
+# не пишем в лог URL запросов к Telegram: в них виден токен бота
+import logging as _lg
+for _name in ("httpx", "httpcore"):
+    _lg.getLogger(_name).setLevel(_lg.WARNING)

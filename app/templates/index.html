@@ -2,11 +2,12 @@
 {% block content %}
 <div class="box">
 <h3>Новая заявка</h3>
-<form method="post" action="/ui/shipments">
+<form method="post" action="/ui/shipments" enctype="multipart/form-data">
 <select name="source">
 <option>email</option><option>telegram</option><option>form</option><option>pdf</option>
 </select>
-<textarea name="raw_text" rows="4" placeholder="Текст заявки" required></textarea>
+<textarea name="raw_text" rows="4" placeholder="Текст заявки (или загрузите PDF ниже)"></textarea>
+<label>PDF с текстом (до 5 МБ): <input type="file" name="file" accept="application/pdf"></label>
 <button type="submit">Создать</button>
 </form>
 </div>
